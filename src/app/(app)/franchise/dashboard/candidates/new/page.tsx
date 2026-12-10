@@ -8,12 +8,14 @@ import {
   FRANCHISE_STATUS_LABELS,
 } from "@/lib/franchise";
 import { formatDateOnly } from "@/lib/placements";
+import { getMembershipPricing } from "@/server/candidates/pricing";
 import { requireFranchise } from "@/server/franchises/current";
 
 export const metadata = { title: "Register a candidate — JobClubb franchise" };
 
 export default async function RegisterCandidatePage() {
   const franchise = await requireFranchise(FRANCHISE_REGISTER);
+  const pricing = await getMembershipPricing();
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -28,12 +30,13 @@ export default async function RegisterCandidatePage() {
           Register a candidate
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Verify their email, set a password and pay membership to finish.
+          Verify their email, set a password and{" "}
+          {pricing.amount === 0 ? "activate" : "pay"} membership to finish.
         </p>
       </div>
 
       {franchise.status === "active" ? (
-        <RegisterCandidateForm franchiseName={franchise.name} />
+        <RegisterCandidateForm franchiseName={franchise.name} pricing={pricing} />
       ) : (
         <p className="flex items-start gap-2 rounded-2xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           <CalendarClock className="mt-0.5 size-4 flex-none" />

@@ -6,12 +6,20 @@ import { MembershipPrice } from "@/components/membership-price";
 import { SectionEyebrow } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { MEMBERSHIP_FEATURES, MEMBERSHIP_POINTS } from "@/lib/home-data";
-import { CHECKOUT_PATH, PLAN_DETAILS } from "@/lib/membership";
+import {
+  CHECKOUT_PATH,
+  PLAN_DETAILS,
+  checkoutLabel,
+  priceLabel,
+} from "@/lib/membership";
 import { cn } from "@/lib/utils";
+import { getMembershipPricing } from "@/server/candidates/pricing";
 
-export function Membership({ view }: { view: NonMemberView }) {
+export async function Membership({ view }: { view: NonMemberView }) {
   const plan = view.kind === "guest" ? "member" : view.plan;
   const details = PLAN_DETAILS[plan];
+  const pricing = await getMembershipPricing();
+  const free = pricing.amount === 0;
   const card = {
     guest: {
       badge: "Most popular",
@@ -23,13 +31,13 @@ export function Membership({ view }: { view: NonMemberView }) {
       view.kind === "unpaid" && view.expired
         ? {
             badge: "Membership expired",
-            cta: `Renew for ${details.price}`,
+            cta: checkoutLabel(pricing.amount, true),
             href: CHECKOUT_PATH,
             note: "Renew to unlock jobs, applying and guaranteed interviews again.",
           }
         : {
-            badge: "Payment pending",
-            cta: `Pay ${details.price} to activate`,
+            badge: free ? "Not active yet" : "Payment pending",
+            cta: free ? "Activate for free" : `Pay ${priceLabel(pricing.amount)} to activate`,
             href: CHECKOUT_PATH,
             note: "Activate to unlock jobs, applying and guaranteed interviews.",
           },
@@ -72,7 +80,7 @@ export function Membership({ view }: { view: NonMemberView }) {
             {details.name}
           </h3>
 
-          <MembershipPrice plan={plan} className="mt-4" />
+          <MembershipPrice plan={plan} pricing={pricing} className="mt-4" />
 
           <ul className="mt-6 space-y-3">
             {MEMBERSHIP_FEATURES.map((feature) => (

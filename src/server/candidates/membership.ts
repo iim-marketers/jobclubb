@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 
 import { CANDIDATE_HOME } from "@/components/candidate/nav";
@@ -7,9 +8,9 @@ import { sendEmail } from "@/lib/email/mailer";
 import { membershipReceiptEmail } from "@/lib/email/templates/membership-receipt";
 import {
   MEMBERSHIP_DAYS,
-  PLAN_DETAILS,
   isMembershipPlan,
   type MembershipPlan,
+  type MembershipPricing,
   type PaidPlan,
 } from "@/lib/membership";
 import { SITE_URL } from "@/lib/site-url";
@@ -25,38 +26,88 @@ import { createRazorpayOrder } from "@/server/payments/razorpay";
 
 const CURRENCY = "INR";
 
-export async function createMembershipOrder(candidate: {
-  id: string;
-  plan: PaidPlan;
-  first_name: string;
-  last_name: string;
-  city: string;
-  pincode: string;
-}) {
-  const amount = PLAN_DETAILS[candidate.plan].amount * 100;
-  const order = await createRazorpayOrder({
-    amount,
-    currency: CURRENCY,
-    receipt: `membership_${Date.now()}`,
-    notes: { candidate_id: candidate.id, plan: candidate.plan },
-  });
+export type MembershipStart =
+  | { kind: "order"; orderId: string; amount: number; currency: string }
+  | { kind: "activated"; invoiceNumber: string | null; paidAt: string; expiresAt: string };
+
+// At a price of 0 the membership is activated straight away, with a ₹0 invoice
+// and receipt in place of a Razorpay order.
+export async function startMembership(
+  candidate: {
+    id: string;
+    plan: PaidPlan;
+    first_name: string;
+    last_name: string;
+    city: string;
+    pincode: string;
+  },
+  { amount, listAmount }: MembershipPricing,
+): Promise<MembershipStart | null> {
+  const free = amount === 0;
+  const claimed = free ? await claimFreeMembership(candidate.id, candidate.plan) : null;
+  if (free && !claimed) return null;
+
+  const orderId = free
+    ? `free_${randomBytes(7).toString("hex")}`
+    : (
+        await createRazorpayOrder({
+          amount,
+          currency: CURRENCY,
+          receipt: `membership_${Date.now()}`,
+          notes: { candidate_id: candidate.id, plan: candidate.plan },
+        })
+      ).id;
 
   const billing = billingFor(candidate);
   const { error } = await createAdminClient().from("membership_payments").insert({
-    order_id: order.id,
+    order_id: orderId,
     candidate_id: candidate.id,
     plan: candidate.plan,
     amount,
+    list_amount: listAmount,
     currency: CURRENCY,
     ...billing,
     ...gstColumns(amount, billing.place_of_supply),
   });
-  if (error) {
-    console.error("Recording Razorpay order failed", error);
-    return null;
-  }
+  if (error) console.error("Recording membership order failed", error);
 
-  return { orderId: order.id, amount, currency: CURRENCY };
+  if (!claimed) return error ? null : { kind: "order", orderId, amount, currency: CURRENCY };
+
+  // The membership is already active; a missing invoice mustn't undo that.
+  const invoice = error
+    ? "failed"
+    : await confirmMembershipPayment({
+        candidateId: candidate.id,
+        orderId,
+        paymentId: orderId,
+      });
+  if (typeof invoice === "string") {
+    console.error("Issuing free membership invoice failed", orderId, invoice);
+    return { kind: "activated", invoiceNumber: null, ...claimed };
+  }
+  return { kind: "activated", ...invoice };
+}
+
+// Only a candidate without an active membership, so a double click can't
+// restart the year or take a second invoice.
+async function claimFreeMembership(candidateId: string, plan: PaidPlan) {
+  const paidAt = new Date();
+  const expiresAt = new Date(paidAt);
+  expiresAt.setDate(expiresAt.getDate() + MEMBERSHIP_DAYS);
+
+  const { data, error } = await createAdminClient()
+    .from("candidates")
+    .update({
+      membership_plan: plan,
+      membership_paid_at: paidAt.toISOString(),
+      membership_expires_at: expiresAt.toISOString(),
+    })
+    .eq("id", candidateId)
+    .or(`membership_expires_at.is.null,membership_expires_at.lte.${paidAt.toISOString()}`)
+    .select("id")
+    .maybeSingle();
+  if (error) console.error("Activating free membership failed", error);
+  return data ? { paidAt: paidAt.toISOString(), expiresAt: expiresAt.toISOString() } : null;
 }
 
 export type ConfirmedPayment = {
@@ -67,7 +118,7 @@ export type ConfirmedPayment = {
 
 export type ConfirmPaymentResult = ConfirmedPayment | "unknown-order" | "failed";
 
-// Call only after the Razorpay signature has been verified.
+// Call only after the Razorpay signature has been verified, or for a free order.
 export async function confirmMembershipPayment({
   candidateId,
   orderId,

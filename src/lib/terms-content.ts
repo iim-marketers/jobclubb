@@ -1,4 +1,4 @@
-export const TERMS_VERSION = "2026.11.1";
+export const TERMS_VERSION = "2026.12.1";
 
 export const TERMS_SECTIONS = [
   {
@@ -19,7 +19,7 @@ export const TERMS_SECTIONS = [
   },
   {
     heading: "5. Membership",
-    body: "Membership costs ₹1,499 a year, GST included, paid through our payment gateway. Fresher Candidates' first year of membership is included with their partner institute batch, and renews at the standard price. Franchise Candidates pay the same price, directly to JobClubb on JobClubb.com: never pay a franchise partner for membership. Membership lasts 365 days from activation and does not renew automatically; we remind you 15 days before it ends. It includes three guaranteed employer interviews, as described in section 12. Membership is not a guarantee of employment, and it is not refunded just because you are not selected; our Refund Policy explains when we do refund it. If you are not placed by the end of your membership, you may join a JobClubb training programme, which is charged separately. Your profile stays on JobClubb whether or not your membership is active.",
+    body: "Membership is priced per year as shown on JobClubb.com when you join or renew, GST included; any charge is paid through our payment gateway. Fresher Candidates' first year of membership is included with their partner institute batch, and renews at the standard price. Franchise Candidates pay the same price, directly to JobClubb on JobClubb.com: never pay a franchise partner for membership. Membership lasts 365 days from activation and does not renew automatically; we remind you 15 days before it ends. It includes three guaranteed employer interviews, as described in section 12. Membership is not a guarantee of employment, and it is not refunded just because you are not selected; our Refund Policy explains when we do refund it. If you are not placed by the end of your membership, you may join a JobClubb training programme, which is charged separately. Your profile stays on JobClubb whether or not your membership is active.",
   },
   {
     heading: "6. Referral codes",

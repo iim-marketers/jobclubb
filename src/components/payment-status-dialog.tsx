@@ -20,9 +20,10 @@ export type PaymentFailure = {
   paymentId?: string;
 };
 
+// No invoice or payment ID when the membership was free.
 export type PaymentReceipt = {
-  invoiceNumber: string;
-  paymentId: string;
+  invoiceNumber?: string;
+  paymentId?: string;
   amount?: string;
   paidAt: string;
 };
@@ -179,7 +180,7 @@ export function PaymentStatusDialog({
                 <CircleCheck className="size-9 text-good" />
               </span>
               <DialogTitle className="font-head text-xl font-extrabold tracking-tight">
-                Payment successful
+                {shown.paymentId ? "Payment successful" : "Membership activated"}
               </DialogTitle>
               <DialogDescription className="text-balance">
                 {copy.success}
@@ -188,7 +189,7 @@ export function PaymentStatusDialog({
 
             <PaymentDetails
               rows={[
-                [
+                shown.invoiceNumber && [
                   "Invoice no.",
                   <CopyableId
                     key="invoice"
@@ -198,8 +199,8 @@ export function PaymentStatusDialog({
                 ],
                 [copy.item.label, copy.item.value],
                 shown.amount && ["Amount paid", shown.amount],
-                ["Paid on", formatDate(shown.paidAt)],
-                [
+                [shown.paymentId ? "Paid on" : "Activated on", formatDate(shown.paidAt)],
+                shown.paymentId && [
                   "Payment ID",
                   <CopyableId
                     key="payment"

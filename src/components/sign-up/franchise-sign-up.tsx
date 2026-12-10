@@ -115,9 +115,9 @@ export function FranchiseSignUp() {
               className="mt-4 grid grid-cols-2 gap-2 text-center"
             >
               <div className="rounded-2xl bg-black/15 px-3 py-3">
-                <p className="font-head text-xl font-extrabold">₹749.50</p>
+                <p className="font-head text-xl font-extrabold">50%</p>
                 <p className="text-[11px] text-white/60">
-                  per paid registration
+                  of each membership fee
                 </p>
               </div>
               <div className="rounded-2xl bg-black/15 px-3 py-3">

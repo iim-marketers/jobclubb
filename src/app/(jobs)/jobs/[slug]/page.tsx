@@ -68,7 +68,7 @@ export default async function JobDetailPage({
   const unlock = access.signedIn
     ? {
         href: CHECKOUT_PATH,
-        label: access.expired ? "Renew to apply" : "Complete payment to apply",
+        label: access.expired ? "Renew to apply" : "Activate to apply",
       }
     : { href: "/sign-up", label: "Join to apply" };
   const candidate = access.member ? await getCurrentCandidate() : null;

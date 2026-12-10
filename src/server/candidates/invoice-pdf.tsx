@@ -109,11 +109,22 @@ function Meta({ label, value }: { label: string; value: string }) {
   );
 }
 
-function TotalRow({ label, value }: { label: string; value: number }) {
+function TotalRow({
+  label,
+  value,
+  less = false,
+}: {
+  label: string;
+  value: number;
+  less?: boolean;
+}) {
   return (
     <View style={s.totalRow}>
       <Text style={s.muted}>{label}</Text>
-      <Text>{money(value)}</Text>
+      <Text>
+        {less && "-"}
+        {money(value)}
+      </Text>
     </View>
   );
 }
@@ -121,6 +132,8 @@ function TotalRow({ label, value }: { label: string; value: number }) {
 function InvoicePdf({ invoice }: { invoice: Invoice }) {
   const half = GST_RATE / 2;
   const interState = invoice.igst > 0;
+  const value = invoice.taxable + invoice.discount;
+  const paidAt = `${day(invoice.issuedAt)}, ${formatIst(invoice.issuedAt, { hour: "numeric", minute: "2-digit" })} IST`;
 
   return (
     <Document
@@ -179,20 +192,33 @@ function InvoicePdf({ invoice }: { invoice: Invoice }) {
               <Text style={[s.th, s.colNo]}>#</Text>
               <Text style={[s.th, s.colDesc]}>Description</Text>
               <Text style={[s.th, s.colSac]}>SAC</Text>
-              <Text style={[s.th, s.colAmount]}>Taxable value (INR)</Text>
+              <Text style={[s.th, s.colAmount]}>
+                {invoice.discount ? "Value (INR)" : "Taxable value (INR)"}
+              </Text>
             </View>
             <View style={[s.tr, { borderBottomWidth: 0 }]}>
               <Text style={[s.td, s.colNo]}>1</Text>
               <View style={[s.td, s.colDesc]}>
                 <Text style={s.bold}>{invoice.item.name}</Text>
                 <Text style={s.muted}>{invoice.item.detail}</Text>
+                {invoice.listAmount && (
+                  <Text style={s.muted}>
+                    Original price INR {money(invoice.listAmount)} incl. GST
+                  </Text>
+                )}
               </View>
               <Text style={[s.td, s.colSac]}>{invoice.item.sac}</Text>
-              <Text style={[s.td, s.colAmount]}>{money(invoice.taxable)}</Text>
+              <Text style={[s.td, s.colAmount]}>{money(value)}</Text>
             </View>
           </View>
 
           <View style={s.totals}>
+            {invoice.discount > 0 && (
+              <>
+                <TotalRow label="Value" value={value} />
+                <TotalRow label="Less: discount" value={invoice.discount} less />
+              </>
+            )}
             <TotalRow label="Taxable value" value={invoice.taxable} />
             {interState ? (
               <TotalRow label={`IGST @ ${GST_RATE}%`} value={invoice.igst} />
@@ -217,14 +243,17 @@ function InvoicePdf({ invoice }: { invoice: Invoice }) {
 
           <View style={s.section}>
             <Text style={s.label}>Payment</Text>
-            <Text>
-              Paid in full via Razorpay on {day(invoice.issuedAt)},{" "}
-              {formatIst(invoice.issuedAt, { hour: "numeric", minute: "2-digit" })} IST
-            </Text>
-            <Text>
-              <Text style={s.muted}>Payment ID </Text>
-              {invoice.paymentId}
-            </Text>
+            {invoice.amount === 0 ? (
+              <Text>No payment due. Activated on {paidAt}</Text>
+            ) : (
+              <>
+                <Text>Paid in full via Razorpay on {paidAt}</Text>
+                <Text>
+                  <Text style={s.muted}>Payment ID </Text>
+                  {invoice.paymentId}
+                </Text>
+              </>
+            )}
           </View>
         </View>
 

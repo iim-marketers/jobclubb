@@ -68,7 +68,12 @@ import {
   OTP_LENGTH,
   OTP_TTL_MINUTES,
 } from "@/lib/franchise";
-import { CHECKOUT_PLAN, PLAN_DETAILS } from "@/lib/membership";
+import {
+  CHECKOUT_PLAN,
+  PLAN_DETAILS,
+  priceLabel,
+  type MembershipPricing,
+} from "@/lib/membership";
 import { type PlacementStatus } from "@/lib/placements";
 import { INDUSTRY_OPTIONS, industryNames } from "@/lib/taxonomy";
 import { cn } from "@/lib/utils";
@@ -106,8 +111,10 @@ function Section({
 
 export function RegisterCandidateForm({
   franchiseName,
+  pricing,
 }: {
   franchiseName: string;
+  pricing: MembershipPricing;
 }) {
   const [state, formAction, pending] = useActionState<
     RegistrationState,
@@ -176,6 +183,7 @@ export function RegisterCandidateForm({
         {guardUi}
         <PaymentStep
           candidate={registered}
+          pricing={pricing}
           paid={paid}
           onPaid={() => setPaid(true)}
           onRegisterAnother={reset}
@@ -578,16 +586,19 @@ function SetPassword({
 
 function PaymentStep({
   candidate,
+  pricing,
   paid,
   onPaid,
   onRegisterAnother,
 }: {
   candidate: RegisteredCandidate;
+  pricing: MembershipPricing;
   paid: boolean;
   onPaid: () => void;
   onRegisterAnother: () => void;
 }) {
   const firstName = candidate.name.split(" ")[0];
+  const free = pricing.amount === 0;
 
   return (
     <div className="rounded-3xl border border-border bg-card p-6 sm:p-10">
@@ -607,12 +618,16 @@ function PaymentStep({
         <h2 className="mt-4 font-head text-xl font-extrabold tracking-tight">
           {paid
             ? `${candidate.name} is a JobClubb member`
-            : `Pay to finish registering ${firstName}`}
+            : free
+              ? `Activate ${firstName}'s membership`
+              : `Pay to finish registering ${firstName}`}
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           {paid
             ? "Their membership is active, and we've emailed them a welcome and the receipt."
-            : "Their registration is complete once the membership is paid."}
+            : free
+              ? "Membership is free for now. Activate it to finish."
+              : "Their registration is complete once the membership is paid."}
         </p>
       </div>
 
@@ -638,6 +653,7 @@ function PaymentStep({
           <div className="mx-auto mt-6 max-w-sm">
             <CollectMembership
               candidate={candidate}
+              pricing={pricing}
               commission
               onPaid={onPaid}
             />
@@ -819,15 +835,18 @@ function LeaveDialog({
 
 function CollectMembership({
   candidate,
+  pricing,
   commission,
   onPaid,
 }: {
   candidate: Pick<RegisteredCandidate, "id" | "name" | "email" | "phone">;
+  pricing: MembershipPricing;
   commission: boolean;
   onPaid: () => void;
 }) {
   const router = useRouter();
   const plan = PLAN_DETAILS[CHECKOUT_PLAN];
+  const free = pricing.amount === 0;
   const query = `candidate=${encodeURIComponent(candidate.id)}`;
 
   return (
@@ -840,9 +859,14 @@ function CollectMembership({
         <p className="font-head text-sm font-semibold text-white/80">
           {plan.name}
         </p>
-        <MembershipPrice plan={CHECKOUT_PLAN} onDark className="relative mt-2" />
+        <MembershipPrice
+          plan={CHECKOUT_PLAN}
+          pricing={pricing}
+          onDark
+          className="relative mt-2"
+        />
         <p className="relative mt-2 text-xs text-white/75">
-          GST included · Valid for 1 year from payment
+          {free ? "Valid for 1 year from today" : "GST included · Valid for 1 year from payment"}
         </p>
       </div>
 
@@ -863,11 +887,12 @@ function CollectMembership({
         </dl>
 
         <RazorpayCheckout<{
-          invoice_number: string;
+          invoice_number?: string;
           paid_at: string;
           expires_at: string;
         }>
-          label={`Pay ${plan.price}`}
+          label={free ? "Activate membership" : `Pay ${priceLabel(pricing.amount)}`}
+          free={free}
           description={plan.name}
           prefill={{
             name: candidate.name,
@@ -892,12 +917,14 @@ function CollectMembership({
           className="h-12"
         />
 
-        <div className="-mx-4 px-4 flex flex-col items-center gap-2 border-t border-border pt-4">
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <LockKeyhole className="size-3.5" />
-            Secure payment by Razorpay
-          </p>
-        </div>
+        {!free && (
+          <div className="-mx-4 px-4 flex flex-col items-center gap-2 border-t border-border pt-4">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <LockKeyhole className="size-3.5" />
+              Secure payment by Razorpay
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

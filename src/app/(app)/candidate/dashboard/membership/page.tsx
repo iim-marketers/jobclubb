@@ -21,7 +21,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CHECKOUT_PATH, MEMBERSHIP_DAYS, PLAN_DETAILS } from "@/lib/membership";
+import {
+  CHECKOUT_PATH,
+  MEMBERSHIP_DAYS,
+  PLAN_DETAILS,
+  priceLabel,
+} from "@/lib/membership";
 import { cn } from "@/lib/utils";
 import { requireMember } from "@/server/auth/current-candidate";
 import { getMembershipPayments } from "@/server/candidates/membership";
@@ -63,6 +68,10 @@ export default async function MembershipPage() {
   const expiresAt = new Date(candidate.membership_expires_at);
   const startedAt = new Date(expiresAt);
   startedAt.setDate(startedAt.getDate() - MEMBERSHIP_DAYS);
+  // A day's slack for the timezone the expiry was computed in.
+  const termPayment = payments.find(
+    (p) => new Date(p.paidAt).getTime() >= startedAt.getTime() - 86_400_000,
+  );
   const daysLeft = Math.max(
     Math.ceil((expiresAt.getTime() - new Date().getTime()) / 86_400_000),
     0,
@@ -85,7 +94,11 @@ export default async function MembershipPage() {
         planName={plan.name}
         badge={plan.badge}
         price={
-          batch ? `Included with ${batchLabel(batch.location, batch.batchNo)}` : plan.price
+          batch
+            ? `Included with ${batchLabel(batch.location, batch.batchNo)}`
+            : emporium
+              ? "Included"
+              : priceLabel(termPayment?.amount ?? 0)
         }
         code={candidate.code}
         startedAt={startedAt}
@@ -223,17 +236,24 @@ export default async function MembershipPage() {
                       {PLAN_DETAILS[payment.plan].name}
                     </TableCell>
                     <TableCell className="hidden px-3 py-3.5 font-mono text-xs text-muted-foreground lg:table-cell">
-                      {payment.paymentId}
+                      {payment.amount ? payment.paymentId : "—"}
                     </TableCell>
                     <TableCell className="px-3 py-3.5 text-right font-head font-bold">
-                      {formatAmount(payment.amount, payment.currency)}
-                      <span className="block text-[11px] font-normal text-muted-foreground">
-                        incl. GST
-                      </span>
+                      {payment.amount ? (
+                        <>
+                          {formatAmount(payment.amount, payment.currency)}
+                          <span className="block text-[11px] font-normal text-muted-foreground">
+                            incl. GST
+                          </span>
+                        </>
+                      ) : (
+                        "₹0"
+                      )}
                     </TableCell>
                     <TableCell className="px-3 py-3.5 text-right">
                       <span className="inline-flex items-center gap-1 rounded-full bg-good/12 px-2.5 py-1 font-head text-xs font-bold text-good">
-                        <Check className="size-3" strokeWidth={3} /> Paid
+                        <Check className="size-3" strokeWidth={3} />{" "}
+                        {payment.amount ? "Paid" : "Free"}
                       </span>
                     </TableCell>
                     <TableCell className="px-3 py-3.5 text-right">

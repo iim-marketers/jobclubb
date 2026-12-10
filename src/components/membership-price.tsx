@@ -1,20 +1,29 @@
 import { Clock } from "lucide-react";
 
-import { PLAN_DETAILS, type MembershipPlan } from "@/lib/membership";
+import {
+  priceLabel,
+  type MembershipPlan,
+  type MembershipPricing,
+} from "@/lib/membership";
 import { cn } from "@/lib/utils";
 
 export function MembershipPrice({
   plan,
+  pricing,
   suffix = "/ year",
   onDark = false,
   className,
 }: {
   plan: MembershipPlan;
+  pricing: MembershipPricing;
   suffix?: string;
   onDark?: boolean;
   className?: string;
 }) {
-  const { price, amount, listPrice, listAmount } = PLAN_DETAILS[plan];
+  const emporium = plan === "emporium";
+  const { amount, listAmount } = emporium ? { amount: 0, listAmount: null } : pricing;
+  const price = emporium ? "Included" : priceLabel(amount);
+  const listPrice = listAmount && priceLabel(listAmount);
   const percentOff =
     listAmount && Math.round(((listAmount - amount) / listAmount) * 100);
 

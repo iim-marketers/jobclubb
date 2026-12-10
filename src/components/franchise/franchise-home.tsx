@@ -49,8 +49,8 @@ const SHOWN = 6;
 const EARNING_POINTS = [
   {
     icon: UserPlus,
-    title: "₹749.50 per candidate",
-    body: "Half of the ₹1,499 membership, when a candidate you registered pays for their first year.",
+    title: "50% of the membership fee",
+    body: "When a candidate you registered pays for their first year.",
   },
   {
     icon: Trophy,

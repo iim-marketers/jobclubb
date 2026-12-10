@@ -221,10 +221,9 @@ export default async function FranchiseOverviewPage() {
         <h2 className="font-head font-bold">How you earn</h2>
         <ul className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <li className="rounded-xl bg-muted/50 p-4">
-            <p className="font-head font-bold">₹749.50 per candidate</p>
+            <p className="font-head font-bold">50% of the membership fee</p>
             <p className="mt-1 leading-6 text-muted-foreground">
-              Half of the ₹1,499 membership, when a candidate you registered
-              pays for their first year.
+              When a candidate you registered pays for their first year.
             </p>
           </li>
           <li className="rounded-xl bg-muted/50 p-4">

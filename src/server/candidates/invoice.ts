@@ -14,6 +14,10 @@ export type Invoice = GstSplit & {
   issuedAt: string;
   paymentId: string;
   item: { name: string; detail: string; sac: string };
+  // Before GST, so the line's value less the discount is the taxable value.
+  discount: number;
+  // The original price, GST included, that the discount came off.
+  listAmount: number | null;
   amount: number;
   currency: string;
   placeOfSupply: string;
@@ -33,6 +37,7 @@ type InvoiceRow = {
   payment_id: string | null;
   plan: string;
   amount: number;
+  list_amount: number | null;
   currency: string;
   paid_at: string | null;
   billing_name: string | null;
@@ -53,7 +58,7 @@ type InvoiceRow = {
 };
 
 const COLUMNS =
-  "invoice_number, payment_id, plan, amount, currency, paid_at, billing_name, billing_city, billing_pincode, place_of_supply, taxable_amount, cgst_amount, sgst_amount, igst_amount, candidates (first_name, last_name, email, city, pincode)";
+  "invoice_number, payment_id, plan, amount, list_amount, currency, paid_at, billing_name, billing_city, billing_pincode, place_of_supply, taxable_amount, cgst_amount, sgst_amount, igst_amount, candidates (first_name, last_name, email, city, pincode)";
 
 export function billingFor(candidate: {
   first_name: string;
@@ -139,8 +144,13 @@ export async function getMembershipInvoice(
   validUntil.setDate(validUntil.getDate() + MEMBERSHIP_DAYS);
 
   const planName = PLAN_DETAILS[row.plan].name;
+  const discount = row.list_amount
+    ? splitGst(row.list_amount, placeOfSupply).taxable - gst.taxable
+    : 0;
   return {
     ...gst,
+    discount,
+    listAmount: row.list_amount,
     invoiceNumber: row.invoice_number,
     issuedAt: row.paid_at,
     paymentId: row.payment_id,
