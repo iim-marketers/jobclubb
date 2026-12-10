@@ -14,7 +14,7 @@ export const PLAN_DETAILS: Record<MembershipPlan, { name: string; badge: string 
   emporium: { name: "Emporium Membership", badge: "Emporium" },
 };
 
-// Paise. Set from the admin panel; read it with getMembershipPricing().
+// Paise.
 export type MembershipPricing = { amount: number; listAmount: number | null };
 
 export function priceLabel(paise: number) {

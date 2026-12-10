@@ -94,8 +94,6 @@ export function RazorpayCheckout<R extends VerifiedPayment>({
   className,
 }: {
   label: string;
-  // The order URL activates without payment; Razorpay is only needed if the
-  // price changes before the click.
   free?: boolean;
   description: string;
   prefill: { name: string; email: string; contact: string };

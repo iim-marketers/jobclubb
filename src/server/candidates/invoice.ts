@@ -14,9 +14,9 @@ export type Invoice = GstSplit & {
   issuedAt: string;
   paymentId: string;
   item: { name: string; detail: string; sac: string };
-  // Before GST, so the line's value less the discount is the taxable value.
+  // Before GST.
   discount: number;
-  // The original price, GST included, that the discount came off.
+  // GST included.
   listAmount: number | null;
   amount: number;
   currency: string;

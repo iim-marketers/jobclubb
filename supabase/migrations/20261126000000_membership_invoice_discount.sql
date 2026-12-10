@@ -1,6 +1,4 @@
--- Free memberships get a ₹0 invoice like any other, and every invoice shows the
--- discount off the original price. list_amount is the original price at the
--- time of the order (paise, GST included); null when there was none.
+-- list_amount: the original price when ordered. Paise, GST included.
 alter table public.membership_payments
   add column list_amount integer check (list_amount > amount),
   drop constraint membership_payments_amount_check,
@@ -8,7 +6,7 @@ alter table public.membership_payments
   drop constraint membership_payments_taxable_amount_check,
   add constraint membership_payments_taxable_amount_check check (taxable_amount >= 0);
 
--- Unchanged but for skipping ₹0 payments: half of nothing is no commission.
+-- Unchanged but for skipping ₹0 payments.
 create or replace function public.accrue_franchise_registration_commission()
 returns trigger
 language plpgsql

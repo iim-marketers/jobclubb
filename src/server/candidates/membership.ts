@@ -30,8 +30,6 @@ export type MembershipStart =
   | { kind: "order"; orderId: string; amount: number; currency: string }
   | { kind: "activated"; invoiceNumber: string | null; paidAt: string; expiresAt: string };
 
-// At a price of 0 the membership is activated straight away, with a ₹0 invoice
-// and receipt in place of a Razorpay order.
 export async function startMembership(
   candidate: {
     id: string;
@@ -88,8 +86,7 @@ export async function startMembership(
   return { kind: "activated", ...invoice };
 }
 
-// Only a candidate without an active membership, so a double click can't
-// restart the year or take a second invoice.
+// Conditional, so a double click can't restart the year or take a second invoice.
 async function claimFreeMembership(candidateId: string, plan: PaidPlan) {
   const paidAt = new Date();
   const expiresAt = new Date(paidAt);

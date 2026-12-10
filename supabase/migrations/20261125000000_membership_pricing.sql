@@ -1,6 +1,4 @@
--- The candidate membership price, set from the admin panel. One row. Paise, GST
--- included. At 0 candidates activate without paying; list_amount is shown struck
--- through.
+-- One row. Paise, GST included.
 create table public.membership_pricing (
   id boolean primary key default true check (id),
   amount integer not null check (amount = 0 or amount between 100 and 100000000),

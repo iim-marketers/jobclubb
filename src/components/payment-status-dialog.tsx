@@ -20,7 +20,6 @@ export type PaymentFailure = {
   paymentId?: string;
 };
 
-// No invoice or payment ID when the membership was free.
 export type PaymentReceipt = {
   invoiceNumber?: string;
   paymentId?: string;
