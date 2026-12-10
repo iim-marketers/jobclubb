@@ -7,12 +7,16 @@ import { Button } from "@/components/ui/button";
 import {
   CHECKOUT_PATH,
   PLAN_DETAILS,
+  checkoutLabel,
+  priceLabel,
   type MembershipPlan,
+  type MembershipPricing,
 } from "@/lib/membership";
 import {
   getMembershipView,
   type MembershipView,
 } from "@/server/auth/current-candidate";
+import { getMembershipPricing } from "@/server/candidates/pricing";
 
 export const metadata = {
   title: "Membership — JobClubb",
@@ -30,18 +34,22 @@ const MEMBER_BENEFITS = [
   "Priority support till you're hired",
 ];
 
-const JOIN_STEPS = [
+const joinSteps = (free: boolean) => [
   "Create your account",
   "Verify your email",
-  "Pay for your membership",
+  free ? "Activate your membership" : "Pay for your membership",
   "Start applying to verified employers",
 ];
 
 type Viewer = MembershipView;
 
 export default async function MembershipPage() {
-  const viewer = await getMembershipView();
+  const [viewer, pricing] = await Promise.all([
+    getMembershipView(),
+    getMembershipPricing(),
+  ]);
   const plan = viewer.kind === "guest" ? "member" : viewer.plan;
+  const free = pricing.amount === 0;
 
   return (
     <>
@@ -58,12 +66,12 @@ export default async function MembershipPage() {
             : "Everything included in your JobClubb membership, and how long it lasts."
         }
       >
-        {viewer.kind !== "guest" && <MembershipBanner viewer={viewer} />}
+        {viewer.kind !== "guest" && <MembershipBanner viewer={viewer} pricing={pricing} />}
       </PageHeader>
 
       <Section>
         <div className="mx-auto grid grid-cols-1 max-w-5xl items-stretch gap-6 md:grid-cols-2">
-          <PlanCard plan={plan} viewer={viewer}>
+          <PlanCard plan={plan} viewer={viewer} pricing={pricing}>
             <ul className="space-y-2.5">
               {MEMBER_BENEFITS.map((b) => (
                 <Feature key={b}>{b}</Feature>
@@ -86,7 +94,7 @@ export default async function MembershipPage() {
               How joining works
             </h3>
             <ol className="mt-6 flex-1 space-y-5">
-              {JOIN_STEPS.map((step, i) => (
+              {joinSteps(free).map((step, i) => (
                 <li key={step} className="flex items-center gap-4">
                   <span className="flex size-9 flex-none items-center justify-center rounded-full bg-brand/10 font-head text-sm font-extrabold text-brand">
                     {i + 1}
@@ -96,8 +104,9 @@ export default async function MembershipPage() {
               ))}
             </ol>
             <p className="mt-6 text-xs leading-5 text-muted-foreground">
-              Pay securely via Razorpay. Membership lasts a year, with a renewal
-              reminder 15 days before it ends.
+              {free ? "No payment needed." : "Pay securely via Razorpay."}{" "}
+              Membership lasts a year, with a renewal reminder 15 days before it
+              ends.
             </p>
           </div>
         </div>
@@ -280,12 +289,16 @@ export default async function MembershipPage() {
 
 function MembershipBanner({
   viewer,
+  pricing,
 }: {
   viewer: Exclude<Viewer, { kind: "guest" }>;
+  pricing: MembershipPricing;
 }) {
   const details = PLAN_DETAILS[viewer.plan];
   const member = viewer.kind === "member";
   const expired = viewer.kind === "unpaid" && viewer.expired;
+  const free = pricing.amount === 0;
+  const price = `${priceLabel(pricing.amount)} / year`;
 
   return (
     <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
@@ -305,15 +318,21 @@ function MembershipBanner({
                 : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
             }`}
           >
-            {member ? "Active" : expired ? "Expired" : "Payment pending"}
+            {member
+              ? "Active"
+              : expired
+                ? "Expired"
+                : free
+                  ? "Not active yet"
+                  : "Payment pending"}
           </span>
         </div>
         <p className="mt-0.5 text-sm text-muted-foreground">
           {member
             ? `Valid till ${viewer.validUntil} · ${viewer.daysLeft} days left`
             : expired
-              ? `${details.price} / year · renew to unlock jobs and applying`
-              : `${details.price} / year · pay to unlock jobs and applying`}
+              ? `${price} · renew to unlock jobs and applying`
+              : `${price} · ${free ? "activate" : "pay"} to unlock jobs and applying`}
         </p>
       </div>
       <Button
@@ -328,7 +347,7 @@ function MembershipBanner({
           ? "Go to dashboard"
           : expired
             ? "Renew membership"
-            : "Complete payment"}
+            : "Activate membership"}
       </Button>
     </div>
   );
@@ -337,20 +356,22 @@ function MembershipBanner({
 function PlanCard({
   plan,
   viewer,
+  pricing,
   children,
 }: {
   plan: MembershipPlan;
   viewer: Viewer;
+  pricing: MembershipPricing;
   children: React.ReactNode;
 }) {
   const details = PLAN_DETAILS[plan];
   const action = {
     guest: { label: "Join JobClubb", href: "/sign-up" },
     unpaid: {
-      label:
-        viewer.kind === "unpaid" && viewer.expired
-          ? `Renew for ${details.price}`
-          : `Pay ${details.price}`,
+      label: checkoutLabel(
+        pricing.amount,
+        viewer.kind === "unpaid" && viewer.expired,
+      ),
       href: CHECKOUT_PATH,
     },
     member: { label: "Go to dashboard", href: "/candidate/dashboard" },
@@ -369,6 +390,7 @@ function PlanCard({
       </h3>
       <MembershipPrice
         plan={plan}
+        pricing={pricing}
         suffix={plan === "emporium" ? "with your Emporium batch" : undefined}
         className="mt-3"
       />

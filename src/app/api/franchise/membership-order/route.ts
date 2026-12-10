@@ -1,9 +1,12 @@
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 import { CHECKOUT_PLAN, PLAN_DETAILS } from "@/lib/membership";
-import { createMembershipOrder } from "@/server/candidates/membership";
+import { startMembership } from "@/server/candidates/membership";
+import { getMembershipPricing } from "@/server/candidates/pricing";
 import { getCurrentFranchise } from "@/server/franchises/current";
 import { getFranchiseCandidate } from "@/server/franchises/membership";
+import { sendWelcome } from "@/server/franchises/registration";
 import { RazorpayError } from "@/server/payments/razorpay";
 
 const FAILED = "We couldn't start the payment. Please try again.";
@@ -34,8 +37,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const order = await createMembershipOrder({ ...candidate, plan: CHECKOUT_PLAN });
+    const pricing = await getMembershipPricing();
+    const order = await startMembership({ ...candidate, plan: CHECKOUT_PLAN }, pricing);
     if (!order) return Response.json({ error: FAILED }, { status: 500 });
+    if (order.kind === "activated") {
+      after(() => sendWelcome(candidate.email, candidate.first_name, franchise.name));
+      revalidatePath("/franchise/dashboard", "layout");
+      revalidatePath("/admin", "layout");
+      return Response.json({
+        activated: true,
+        invoice_number: order.invoiceNumber,
+        paid_at: order.paidAt,
+        expires_at: order.expiresAt,
+      });
+    }
 
     return Response.json({
       order_id: order.orderId,

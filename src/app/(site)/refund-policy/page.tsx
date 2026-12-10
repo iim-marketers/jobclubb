@@ -10,7 +10,7 @@ export const metadata = {
 const SECTIONS: PolicySection[] = [
   {
     heading: "1. What you pay for",
-    body: "JobClubb Membership is a one-time payment of ₹1,499, GST included, that gives you access to member features for 365 days from the date of payment. It is the only payment made on JobClubb.com. It is a digital service; nothing is shipped. Access starts as soon as your payment is confirmed. If you joined with a batch code, your first year is included and there is nothing to pay or refund.",
+    body: "JobClubb Membership is a one-time payment, at the price shown at checkout with GST included, that gives you access to member features for 365 days from activation. It is the only payment made on JobClubb.com. It is a digital service; nothing is shipped. Access starts as soon as your payment is confirmed. If you joined with a batch code, or membership was free when you activated it, there is nothing to pay or refund.",
   },
   {
     heading: "2. Cancellation",
@@ -43,9 +43,9 @@ export default function RefundPolicyPage() {
     <PolicyPage
       title="Refund & Cancellation Policy"
       description="How refunds and cancellations work for JobClubb memberships and placement fees."
-      eyebrow="Last updated 28 October 2026"
+      eyebrow="Last updated 9 December 2026"
       sections={SECTIONS}
-      footnote="Last updated 28 October 2026"
+      footnote="Last updated 9 December 2026"
     />
   );
 }

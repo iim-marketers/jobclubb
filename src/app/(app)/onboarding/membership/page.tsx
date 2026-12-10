@@ -22,13 +22,15 @@ import {
   PLAN_DETAILS,
   isMembershipActive,
   CHECKOUT_PLAN,
+  checkoutLabel,
+  priceLabel,
 } from "@/lib/membership";
-import { formatRupees } from "@/lib/placements";
 import {
   getCurrentCandidate,
   getLapsedAccessUntil,
   requireCandidate,
 } from "@/server/auth/current-candidate";
+import { getMembershipPricing } from "@/server/candidates/pricing";
 import { franchiseCollecting } from "@/server/franchises/membership";
 
 const formatDate = (d: Date) =>
@@ -56,9 +58,11 @@ export default async function CheckoutPage() {
   const details = PLAN_DETAILS[CHECKOUT_PLAN];
   const expiresAt = candidate.membership_expires_at as string | null;
   const renewal = !!expiresAt;
+  const pricing = await getMembershipPricing();
+  const free = pricing.amount === 0;
   const [accessUntil, franchise] = await Promise.all([
     expiresAt ? getLapsedAccessUntil(candidate.id, expiresAt) : null,
-    franchiseCollecting(candidate),
+    free ? null : franchiseCollecting(candidate),
   ]);
 
   return (
@@ -158,7 +162,7 @@ export default async function CheckoutPage() {
                 </span>
               )}
             </div>
-            <MembershipPrice plan={CHECKOUT_PLAN} className="mt-4" />
+            <MembershipPrice plan={CHECKOUT_PLAN} pricing={pricing} className="mt-4" />
 
             <ul className="mt-6 grid grid-cols-1 gap-3 border-t border-border pt-6 sm:grid-cols-2">
               {MEMBER_FEATURES.map((feature) => (
@@ -193,18 +197,18 @@ export default async function CheckoutPage() {
                   {renewal ? "1 year from today" : "1 year"}
                 </dd>
               </div>
-              {details.listPrice && details.listAmount && (
+              {pricing.listAmount && (
                 <>
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">Price</dt>
                     <dd className="text-right font-medium text-muted-foreground line-through">
-                      {details.listPrice}
+                      {priceLabel(pricing.listAmount)}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-muted-foreground">Limited-time offer</dt>
                     <dd className="text-right font-medium text-good">
-                      −{formatRupees((details.listAmount - details.amount) * 100)}
+                      −{priceLabel(pricing.listAmount - pricing.amount)}
                     </dd>
                   </div>
                 </>
@@ -212,7 +216,7 @@ export default async function CheckoutPage() {
               <div className="flex justify-between gap-4 border-t border-border pt-3">
                 <dt className="font-head font-bold">Total</dt>
                 <dd className="font-head text-lg font-extrabold">
-                  {details.price}
+                  {priceLabel(pricing.amount)}
                 </dd>
               </div>
             </dl>
@@ -244,7 +248,8 @@ export default async function CheckoutPage() {
             ) : (
               <div className="mt-auto pt-5">
                 <MembershipCheckout
-                  label={`${renewal ? "Renew for" : "Pay"} ${details.price}`}
+                  label={checkoutLabel(pricing.amount, renewal)}
+                  free={free}
                   planName={details.name}
                   prefill={{
                     name: `${candidate.first_name} ${candidate.last_name}`,
@@ -258,8 +263,9 @@ export default async function CheckoutPage() {
         </div>
 
         <p className="mt-4 flex max-w-4xl items-start gap-2 text-sm leading-6 text-muted-foreground">
-          Pay securely via Razorpay. We&apos;ll remind you 15 days before it
-          ends, and you can renew once it does.
+          {free ? "No payment needed." : "Pay securely via Razorpay."}{" "}
+          We&apos;ll remind you 15 days before it ends, and you can renew once
+          it does.
         </p>
       </main>
     </div>

@@ -79,10 +79,11 @@ function explainFailure(error: RazorpayFailure) {
     : "Your payment didn't go through.";
 }
 
-type VerifiedPayment = { invoice_number: string; paid_at: string };
+type VerifiedPayment = { invoice_number?: string; paid_at: string };
 
 export function RazorpayCheckout<R extends VerifiedPayment>({
   label,
+  free = false,
   description,
   prefill,
   orderUrl,
@@ -93,6 +94,7 @@ export function RazorpayCheckout<R extends VerifiedPayment>({
   className,
 }: {
   label: string;
+  free?: boolean;
   description: string;
   prefill: { name: string; email: string; contact: string };
   orderUrl: string;
@@ -147,7 +149,7 @@ export function RazorpayCheckout<R extends VerifiedPayment>({
 
   async function pay() {
     const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    if (!window.Razorpay || !keyId) {
+    if (!free && (!window.Razorpay || !keyId)) {
       setError("Payment isn't available right now. Please try again soon.");
       return;
     }
@@ -158,12 +160,26 @@ export function RazorpayCheckout<R extends VerifiedPayment>({
     lastFailure.current = null;
     lastPayment.current = null;
     try {
-      const order = await postJson<{
-        order_id: string;
-        amount: number;
-        currency: string;
-        description?: string;
-      }>(orderUrl);
+      const order = await postJson<
+        | (R & { activated: true })
+        | {
+            activated?: undefined;
+            order_id: string;
+            amount: number;
+            currency: string;
+            description?: string;
+          }
+      >(orderUrl);
+      if (order.activated) {
+        setSuccess(successMessage(order));
+        setStatus({ kind: "success", invoiceNumber: order.invoice_number, paidAt: order.paid_at });
+        return;
+      }
+      if (!window.Razorpay || !keyId) {
+        setError("The price has changed. Reload the page to continue.");
+        setBusy(false);
+        return;
+      }
       amount.current = formatAmount(order.amount, order.currency);
 
       const checkout = new window.Razorpay({
@@ -217,11 +233,11 @@ export function RazorpayCheckout<R extends VerifiedPayment>({
       <Button
         type="button"
         size="lg"
-        disabled={busy || !scriptReady}
+        disabled={busy || (!free && !scriptReady)}
         onClick={pay}
         className={cn("w-full bg-brand font-head text-brand-foreground hover:bg-brand-dark", className)}
       >
-        {(busy || (!scriptReady && !error)) && <Loader2 className="size-4 animate-spin" />}
+        {(busy || (!free && !scriptReady && !error)) && <Loader2 className="size-4 animate-spin" />}
         {label}
       </Button>
       <PaymentStatusDialog

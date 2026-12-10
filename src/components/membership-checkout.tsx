@@ -9,17 +9,20 @@ const formatDate = (iso: string) =>
 
 export function MembershipCheckout({
   label,
+  free,
   planName,
   prefill,
 }: {
   label: string;
+  free: boolean;
   planName: string;
   prefill: { name: string; email: string; contact: string };
 }) {
   const router = useRouter();
   return (
-    <RazorpayCheckout<{ invoice_number: string; paid_at: string; expires_at: string }>
+    <RazorpayCheckout<{ invoice_number?: string; paid_at: string; expires_at: string }>
       label={label}
+      free={free}
       description={planName}
       prefill={prefill}
       orderUrl="/api/create-order"

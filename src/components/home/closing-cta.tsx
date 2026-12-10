@@ -11,7 +11,7 @@ export function ClosingCta({ view }: { view: NonMemberView }) {
       label:
         view.kind === "unpaid" && view.expired
           ? "Renew membership"
-          : "Complete payment",
+          : "Activate membership",
       href: CHECKOUT_PATH,
     },
   }[view.kind];

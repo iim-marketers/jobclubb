@@ -3,7 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ClipboardList, Handshake, LogOut, School, Store, Users } from "lucide-react";
+import {
+  BadgeIndianRupee,
+  Building2,
+  ClipboardList,
+  Handshake,
+  LogOut,
+  School,
+  Store,
+  Users,
+} from "lucide-react";
 
 import { adminSignOut } from "@/app/(admin)/admin/actions";
 import { Button } from "@/components/ui/button";
@@ -31,6 +40,7 @@ export const ADMIN_NAV = [
   { label: "Placements", href: "/admin/placements", icon: Handshake },
   { label: "Emporium", href: "/admin/emporium", icon: School },
   { label: "Franchises", href: "/admin/franchises", icon: Store },
+  { label: "Membership", href: "/admin/membership", icon: BadgeIndianRupee },
 ] as const;
 
 export function AdminSidebar({

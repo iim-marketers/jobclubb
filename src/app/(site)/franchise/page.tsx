@@ -127,8 +127,8 @@ export default async function FranchisePage() {
                 50% of what every candidate you register pays
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:mt-3 sm:text-base sm:leading-7">
-                Franchise partners earn half of each candidate&apos;s ₹1,499
-                membership fee, and half of the placement fee of one
+                Franchise partners earn half of each candidate&apos;s membership
+                fee, and half of the placement fee of one
                 month&apos;s salary they pay when placed. JobClubb collects every
                 payment and transfers your share within two working days.
               </p>

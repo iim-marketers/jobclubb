@@ -99,7 +99,7 @@ async function JobResults({
   const unlock = access.signedIn
     ? {
         href: CHECKOUT_PATH,
-        label: access.expired ? "Renew membership" : "Complete payment",
+        label: access.expired ? "Renew membership" : "Activate membership",
       }
     : { href: "/sign-up", label: "Join JobClubb" };
 
