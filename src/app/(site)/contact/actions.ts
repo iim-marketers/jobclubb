@@ -16,14 +16,13 @@ export async function submitContactForm(
   _prev: ContactFormState,
   formData: FormData,
 ): Promise<ContactFormState> {
-  // Honeypot: hidden from people, so only bots fill it. Pretend it worked.
+  // Honeypot: only bots fill this field.
   if (String(formData.get("company_website") ?? "")) return { ok: true };
 
   const { values, errors } = validateContactForm(formData);
   if (Object.keys(errors).length > 0) return { errors };
 
-  // Sent inline rather than in after(): the email is the only record, so the
-  // sender must hear about a failure.
+  // Not in after(): the email is the only record, so failures must reach the sender.
   try {
     await sendEmail({
       to: SUPPORT_EMAIL,

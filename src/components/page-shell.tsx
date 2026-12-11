@@ -10,7 +10,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-border bg-linear-to-b from-muted/60 to-background px-4 pt-8 pb-12 md:py-12 sm:px-6">
+    <section className="border-b border-border bg-linear-to-b from-muted/60 to-background px-4 pt-6 pb-8 md:py-12 sm:px-6">
       <div className="mx-auto max-w-6xl">
         {eyebrow && (
           <p className="font-head text-xs font-bold tracking-[0.14em] text-brand uppercase">
@@ -21,7 +21,7 @@ export function PageHeader({
           {title}
         </h1>
         {description && (
-          <p className="mt-4 max-w-2xl leading-7 text-muted-foreground">
+          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground sm:mt-4">
             {description}
           </p>
         )}

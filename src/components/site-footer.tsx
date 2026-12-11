@@ -22,6 +22,7 @@ import { getCompanySession } from "@/server/auth/current-company";
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
   { label: "Jobs", href: "/jobs" },
+  { label: "How it Works", href: "/how-it-works" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];

@@ -26,7 +26,7 @@ import {
 export function ContactForm() {
   const [round, setRound] = useState(0);
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-8">
       <ContactFormRound key={round} onReset={() => setRound((r) => r + 1)} />
     </div>
   );
@@ -45,7 +45,7 @@ function ContactFormRound({ onReset }: { onReset: () => void }) {
 
   if (state.ok) {
     return (
-      <div role="status" className="flex flex-col items-center py-10 text-center">
+      <div role="status" className="flex flex-col items-center py-6 text-center sm:py-10">
         <span className="flex size-14 items-center justify-center rounded-full bg-brand/10 text-brand">
           <CircleCheck className="size-7" />
         </span>
@@ -62,13 +62,13 @@ function ContactFormRound({ onReset }: { onReset: () => void }) {
 
   return (
     <>
-      <h2 className="font-head text-xl font-bold">Send us a message</h2>
+      <h2 className="font-head text-lg font-bold sm:text-xl">Send us a message</h2>
 
       <form
         noValidate
         onSubmit={submitManually(formAction)}
         onChange={onChange}
-        className="mt-6 grid gap-5 sm:grid-cols-2"
+        className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5"
       >
         <Field
           id="name"
@@ -113,12 +113,12 @@ function ContactFormRound({ onReset }: { onReset: () => void }) {
           <Textarea
             id="message"
             name="message"
-            rows={5}
+            rows={4}
             maxLength={MAX_MESSAGE_LENGTH}
             placeholder="How can we help?"
             aria-invalid={!!errors.message}
             aria-describedby={errors.message ? "message-error" : undefined}
-            className="min-h-32 bg-card"
+            className="min-h-28 bg-card sm:min-h-32"
           />
           <FieldError id="message-error" message={errors.message} />
         </div>

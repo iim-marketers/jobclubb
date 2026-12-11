@@ -12,7 +12,6 @@ import {
   Mail,
   Menu,
   Phone,
-  Route,
   Settings,
   Sparkles,
   Store,
@@ -38,10 +37,10 @@ import { cn } from "@/lib/utils";
 const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   "/jobs": Briefcase,
   "/companies": Building2,
-  "/how-it-works": Route,
   "/membership": Sparkles,
   "/franchise": Store,
   "/about": Info,
+  "/contact": Mail,
   ...Object.fromEntries(
     [...CANDIDATE_NAV, ...COMPANY_NAV, ...FRANCHISE_NAV]
       .flatMap((g) => g.items)
