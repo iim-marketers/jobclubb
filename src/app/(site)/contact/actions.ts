@@ -4,6 +4,7 @@ import { after } from "next/server";
 
 import { SUPPORT_EMAIL } from "@/lib/company-change-requests";
 import { contactTopicLabel, validateContactForm } from "@/lib/contact-form";
+import { sendToCrm } from "@/lib/crm";
 import { sendEmail } from "@/lib/email/mailer";
 import {
   contactMessageInternalEmail,
@@ -33,15 +34,29 @@ export async function submitContactForm(
     sentAt: new Date().toISOString(),
   };
 
-  // Not in after(): the email is the only record, so failures must reach the sender.
-  try {
-    await sendEmail({
+  const [emailed, saved] = await Promise.all([
+    sendEmail({
       to: SUPPORT_EMAIL,
       replyTo: values.email,
       ...contactMessageInternalEmail(message),
-    });
-  } catch (error) {
-    console.error("Sending contact form email failed", error);
+    }).then(
+      () => true,
+      (error) => {
+        console.error("Sending contact form email failed", error);
+        return false;
+      },
+    ),
+    sendToCrm({
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      subject: message.topicLabel,
+      message: values.message,
+      form: "JobClubb contact form",
+    }),
+  ]);
+
+  if (!emailed && !saved) {
     return {
       error: `We couldn't send your message. Please try again or email ${SUPPORT_EMAIL}.`,
     };
