@@ -45,7 +45,6 @@ export function contactMessageInternalEmail({
   });
 }
 
-// The sender's address is unverified, so this deliberately doesn't echo their message back.
 export function contactMessageReceivedEmail({
   name,
   topicLabel,
