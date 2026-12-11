@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ContactForm } from "@/components/contact-form";
 import { PageHeader } from "@/components/page-shell";
 import { CONTACT_ITEMS } from "@/components/site-footer";
 
@@ -14,30 +15,41 @@ export default function ContactPage() {
     <>
       <PageHeader
         title="Contact Us"
-        description="Questions about jobs, membership, payments or refunds? Reach us any of these ways and we'll get back to you within one working day."
+        description="Questions about jobs, membership, payments or refunds? Send us a message and we'll get back to you within one working day."
       />
 
-      <section className="px-4 py-12 sm:px-6">
-        <ul className="mx-auto grid grid-cols-1 max-w-3xl gap-4 sm:grid-cols-2">
-          {CONTACT_ITEMS.map(({ icon: Icon, text, href }) => (
-            <li
-              key={text}
-              className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5"
-            >
-              <Icon className="mt-0.5 size-5 flex-none text-brand" />
-              {href ? (
-                <Link
-                  href={href}
-                  className="font-medium transition-colors hover:text-brand"
+      <section className="px-4 py-6 sm:px-6 sm:py-12">
+        <div className="mx-auto grid max-w-6xl gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+          <ContactForm />
+
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="font-head text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
+              Or reach us directly
+            </h2>
+            <ul className="mt-3 space-y-2 sm:mt-4 sm:space-y-3">
+              {CONTACT_ITEMS.map(({ icon: Icon, text, href }) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 sm:p-4"
                 >
-                  {text}
-                </Link>
-              ) : (
-                <span className="font-medium">{text}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+                  <span className="flex size-9 flex-none items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <Icon className="size-4" />
+                  </span>
+                  {href ? (
+                    <Link
+                      href={href}
+                      className="text-sm font-medium break-all transition-colors hover:text-brand"
+                    >
+                      {text}
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-medium">{text}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
       </section>
     </>
   );

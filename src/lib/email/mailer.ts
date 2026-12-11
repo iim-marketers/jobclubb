@@ -5,6 +5,7 @@ type EmailMessage = {
   subject: string;
   html: string;
   text: string;
+  replyTo?: string;
   attachments?: { filename: string; content: Buffer; cid?: string; contentType: string }[];
 };
 
@@ -26,6 +27,7 @@ export async function sendEmail(message: EmailMessage) {
       subject: message.subject,
       html: message.html,
       text: message.text,
+      reply_to: message.replyTo,
       attachments: message.attachments?.map((a) => ({
         filename: a.filename,
         content: a.content.toString("base64"),
