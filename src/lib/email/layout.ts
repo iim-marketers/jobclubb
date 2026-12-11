@@ -19,6 +19,7 @@ export type EmailContent = {
   paragraphs: EmailText[];
   code?: { label: string; value: string; note?: string };
   details?: EmailDetail[];
+  quote?: { label: string; text: string };
   closing?: EmailText[];
   cta?: { label: string; url: string };
   fineprint?: EmailText[];
@@ -101,6 +102,23 @@ function detailsTable(details: EmailDetail[]) {
                 </tr>`;
 }
 
+function quoteBlock({ label, text }: { label: string; text: string }) {
+  return `<tr>
+                  <td class="px" style="padding:4px 40px 20px; font-family:Arial, Helvetica, sans-serif;">
+                    <p style="margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:#6b7a82;">
+                      ${escape(label)}
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding:16px 20px; background-color:#f2f8fa; border-left:4px solid #00789f; border-radius:0 12px 12px 0; font-size:15px; line-height:1.6; color:#0f1d24; word-break:break-word;">
+                          ${escape(text).replace(/\r?\n/g, "<br>")}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>`;
+}
+
 function ctaButton({ label, url }: { label: string; url: string }) {
   return `<tr>
                   <td align="center" class="px" style="padding:12px 40px 28px;">
@@ -129,6 +147,7 @@ export function renderEmail(content: EmailContent) {
     paragraphs,
     code,
     details,
+    quote,
     closing = [],
     cta,
     fineprint = [],
@@ -142,6 +161,7 @@ export function renderEmail(content: EmailContent) {
     ...paragraphs.flatMap((p) => [plainText(p), ""]),
     ...(code ? [`${code.label}: ${code.value}`, ...(code.note ? [code.note] : []), ""] : []),
     ...(details?.length ? [...details.map((d) => `${d.label}: ${d.value}`), ""] : []),
+    ...(quote ? [`${quote.label}:`, quote.text, ""] : []),
     ...closing.flatMap((p) => [plainText(p), ""]),
     ...(cta ? [`${cta.label}:`, cta.url, ""] : []),
     ...SIGN_OFF,
@@ -209,6 +229,7 @@ export function renderEmail(content: EmailContent) {
                 </tr>
                 ${code ? codeBox(code) : ""}
                 ${details?.length ? detailsTable(details) : ""}
+                ${quote ? quoteBlock(quote) : ""}
                 ${
                   closing.length
                     ? `<tr>
