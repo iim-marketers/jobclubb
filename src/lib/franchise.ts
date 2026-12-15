@@ -3,6 +3,7 @@ import { pincodeState } from "@/lib/gst";
 import { addDays, formatDateOnly, parseRupees, todayIst } from "@/lib/placements";
 import {
   GSTIN_PATTERN,
+  homeCityError,
   industriesError,
   readIndustries,
   type FieldErrors,
@@ -448,8 +449,8 @@ export function validateFranchiseCandidate(formData: FormData) {
   if (!EMAIL_PATTERN.test(values.email)) errors.email = "Enter the candidate's email address.";
   else if (values.email.length > 254) errors.email = "Use 254 characters or fewer.";
   if (!PHONE_PATTERN.test(values.phone)) errors.phone = "Enter a valid 10-digit Indian mobile number.";
-  if (!values.city) errors.city = "Enter the candidate's city.";
-  else if (values.city.length > 80) errors.city = "Use 80 characters or fewer.";
+  const cityProblem = homeCityError(values.city, "Enter the candidate's city.");
+  if (cityProblem) errors.city = cityProblem;
   if (!PINCODE_PATTERN.test(values.pincode)) errors.pincode = "Enter a 6-digit pincode.";
   const industriesProblem = industriesError(values.industries);
   if (industriesProblem) errors.industries = industriesProblem;

@@ -469,7 +469,8 @@ export function PreferencesForm({ defaults }: { defaults: ProfileDefaults }) {
           </fieldset>
           <Field
             id="city"
-            label="City"
+            label="Home city"
+            hint="Just one: where you live."
             autoComplete="address-level2"
             defaultValue={initial.city}
             maxLength={80}
