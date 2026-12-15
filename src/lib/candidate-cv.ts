@@ -8,8 +8,6 @@ type NamedCandidate = {
 const nameKey = (c: NamedCandidate) =>
   `${c.first_name} ${c.last_name}`.trim().replace(/\s+/g, " ").toLowerCase();
 
-// Rank by join date among every same-name candidate, not just those with a CV,
-// so a label never changes when someone else uploads one.
 export function cvLabels(candidates: NamedCandidate[]) {
   const sorted = [...candidates].sort(
     (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
