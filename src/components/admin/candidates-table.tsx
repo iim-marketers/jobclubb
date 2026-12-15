@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 export type AdminCandidate = {
   id: string;
+  uid: string;
   name: string;
   email: string;
   phone: string;
@@ -48,6 +49,13 @@ const columns = helper.columns([
         <p className="font-head font-bold">{row.original.name}</p>
         <p className="text-xs text-muted-foreground">{row.original.email}</p>
       </div>
+    ),
+  }),
+  helper.accessor("uid", {
+    header: "UID",
+    sortFn: "text",
+    cell: ({ getValue }) => (
+      <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{getValue()}</span>
     ),
   }),
   helper.accessor("email", { header: "Email" }),
@@ -203,8 +211,8 @@ export function CandidatesTable({ candidates }: { candidates: AdminCandidate[] }
       }
       columns={columns}
       getRowId={(c) => c.id}
-      searchable={["name", "email", "phone", "city", "industry", "category"]}
-      searchPlaceholder="Search name, email, phone, city or franchise"
+      searchable={["uid", "name", "email", "phone", "city", "industry", "category"]}
+      searchPlaceholder="Search UID, name, email, phone, city or franchise"
       initialSort={{ id: "createdAt", desc: true }}
       columnClass={COLUMN_CLASS}
       emptyTitle="No candidates yet"
