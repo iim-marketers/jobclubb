@@ -38,6 +38,14 @@ function checkUpload(file: File | null): string | undefined {
   if (file.size > MAX_UPLOAD_BYTES) return "Files must be 5 MB or smaller.";
 }
 
+const CITY_LIST = /[,;/|&+\n]|\s(and|or)\s/i;
+
+export function homeCityError(city: string, missing = "Enter your city.") {
+  if (!city) return missing;
+  if (CITY_LIST.test(city) || /\d/.test(city)) return "Enter one city only.";
+  if (city.length > 80) return "Use 80 characters or fewer.";
+}
+
 export function readIndustries(formData: FormData) {
   return [...new Set(formData.getAll("industries").map(String))];
 }
@@ -122,7 +130,8 @@ export function validateCandidate(formData: FormData): FieldErrors {
   // Supabase Auth hashes with bcrypt, which only reads the first 72 bytes.
   else if (new TextEncoder().encode(v.password).length > 72) errors.password = "Use 72 characters or fewer.";
   else if (v.password !== v.confirmPassword) errors.confirmPassword = "Passwords don't match.";
-  if (!v.city) errors.city = "Enter your city.";
+  const cityProblem = homeCityError(v.city);
+  if (cityProblem) errors.city = cityProblem;
   if (!PINCODE_PATTERN.test(v.pincode)) errors.pincode = "Enter a 6-digit pincode.";
   const industriesProblem = industriesError(v.industries);
   if (industriesProblem) errors.industries = industriesProblem;
@@ -156,8 +165,8 @@ export function validateCandidateProfile(formData: FormData) {
   if (!values.lastName) errors.lastName = "Enter your last name.";
   else if (values.lastName.length > 80) errors.lastName = "Use 80 characters or fewer.";
   if (!PHONE_PATTERN.test(values.phone)) errors.phone = "Enter a valid 10-digit Indian mobile number.";
-  if (!values.city) errors.city = "Enter your city.";
-  else if (values.city.length > 80) errors.city = "Use 80 characters or fewer.";
+  const cityProblem = homeCityError(values.city);
+  if (cityProblem) errors.city = cityProblem;
   if (!PINCODE_PATTERN.test(values.pincode)) errors.pincode = "Enter a 6-digit pincode.";
   const industriesProblem = industriesError(values.industries);
   if (industriesProblem) errors.industries = industriesProblem;

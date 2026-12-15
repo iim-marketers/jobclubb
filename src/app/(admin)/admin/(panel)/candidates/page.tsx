@@ -2,6 +2,7 @@ import {
   CandidatesTable,
   type AdminCandidate,
 } from "@/components/admin/candidates-table";
+import { cvLabels, uploadedCvPath } from "@/lib/candidate-cv";
 import { categoryOf } from "@/lib/placements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/server/admin/session";
@@ -14,11 +15,12 @@ export default async function AdminCandidatesPage() {
   const { data, error } = await createAdminClient()
     .from("candidates")
     .select(
-      "id, first_name, last_name, email, phone, city, industries, membership_plan, membership_expires_at, email_verified_at, created_at, emporium_batch_id, franchise_id, franchises (id, name, code)",
+      "id, first_name, last_name, email, phone, city, industries, membership_plan, membership_expires_at, email_verified_at, created_at, emporium_batch_id, franchise_id, franchises (id, name, code), candidate_resumes (uploaded_pdf_path)",
     )
     .order("created_at", { ascending: false });
   if (error) throw error;
 
+  const labels = cvLabels(data);
   const candidates: AdminCandidate[] = data.map((c) => ({
     id: c.id,
     name: `${c.first_name} ${c.last_name}`,
@@ -32,6 +34,7 @@ export default async function AdminCandidatesPage() {
     createdAt: c.created_at,
     category: categoryOf(c),
     franchise: c.franchises as unknown as AdminCandidate["franchise"],
+    cvLabel: uploadedCvPath(c.candidate_resumes) ? labels.get(c.id)! : null,
   }));
 
   return (

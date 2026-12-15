@@ -290,8 +290,9 @@ export function RegisterCandidateForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <Field
               id="city"
-              label="City"
+              label="Home city"
               placeholder="e.g. Kolkata"
+              hint="Just one: where they live."
               autoComplete="off"
               required
               maxLength={80}

@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/data-table";
 import { FilterSelect } from "@/components/table-toolbar";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PLAN_DETAILS, isMembershipActive, type MembershipPlan } from "@/lib/membership";
 import {
   ADMIN_CATEGORY_BADGES,
@@ -33,6 +34,7 @@ export type AdminCandidate = {
   createdAt: string;
   category: CandidateCategory;
   franchise: { id: string; name: string; code: string } | null;
+  cvLabel: string | null;
 };
 
 const helper = createColumnHelper<typeof adminTableFeatures, AdminCandidate>();
@@ -89,7 +91,40 @@ const columns = helper.columns([
     id: "industry",
     header: "Sector",
     sortFn: "text",
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>,
+    cell: ({ getValue }) => {
+      const sectors = getValue();
+      if (!sectors) return null;
+      return (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <span className="block max-w-40 truncate text-muted-foreground">{sectors}</span>
+            }
+          />
+          <TooltipContent>{sectors}</TooltipContent>
+        </Tooltip>
+      );
+    },
+  }),
+  helper.accessor((c) => c.cvLabel ?? "", {
+    id: "cv",
+    header: "CV",
+    enableSorting: false,
+    cell: ({ row }) => {
+      const { id, cvLabel } = row.original;
+      if (!cvLabel) return <span className="text-xs text-muted-foreground">—</span>;
+      return (
+        <a
+          href={`/admin/candidates/${id}/cv`}
+          target="_blank"
+          rel="noopener"
+          onClick={(e) => e.stopPropagation()}
+          className="whitespace-nowrap text-sm font-semibold text-brand hover:underline"
+        >
+          {cvLabel}
+        </a>
+      );
+    },
   }),
   helper.accessor((c) => c.plan ?? "", {
     id: "plan",
@@ -143,6 +178,7 @@ const COLUMN_CLASS: Record<string, string> = {
   phone: "hidden lg:table-cell",
   city: "hidden md:table-cell",
   industry: "hidden xl:table-cell",
+  cv: "hidden md:table-cell",
   emailVerified: "hidden sm:table-cell",
   createdAt: "hidden md:table-cell",
 };
